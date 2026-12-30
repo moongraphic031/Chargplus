@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charge+ | Phone Accessories</title>
+<style>
+  :root{--ink:#0f1b33;--bg:#eef1f6;--card:#fff;--accent:#2f5bff;--wa:#1faa59;--muted:#5d6880;--line:#d9dfeb}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  .top{background:var(--ink);color:#fff;text-align:center;font-size:.85rem;padding:.5rem 1rem}
+  header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.8rem 5vw}
+  .logo{font-weight:800;font-size:1.5rem;letter-spacing:.01em}
+  .logo b{color:var(--accent)}
+  .search{flex:1;max-width:420px;margin-left:auto;padding:.6rem .9rem;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+  .cart-btn{position:relative;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:.6rem 1.1rem;font-weight:700}
+  .cart-btn span{background:var(--accent);border-radius:999px;padding:.05rem .5rem;margin-left:.4rem;font-size:.85rem}
+
+  .hero{position:relative;overflow:hidden;min-height:340px;display:flex;align-items:center;color:#fff;background:var(--ink)}
+  .slides{position:absolute;inset:0}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:flex-end;padding-right:8vw;font-size:clamp(7rem,18vw,13rem)}
+  .slide.on{opacity:1}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,27,51,.85) 0%,rgba(15,27,51,.55) 55%,rgba(15,27,51,.15) 100%)}
+  .hero-text{position:relative;z-index:2;padding:3rem 5vw}
+  .hero h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.05;max-width:16ch}
+  .hero p{margin-top:.8rem;max-width:52ch;color:#e3e8f5}
+  .dots{position:absolute;z-index:3;left:5vw;bottom:1rem;display:flex;gap:.5rem}
+  .dots button{width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0}
+  .dots button.on{background:#fff}
+  @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+  .cats{display:flex;gap:.5rem;flex-wrap:wrap;padding:1rem 5vw}
+  .cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:.45rem 1rem}
+  .cats button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.2rem;padding:.5rem 5vw 4rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .pic{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:4rem;background:#e4e9f5;position:relative}
+  .pic img{width:100%;height:100%;object-fit:cover}
+  .tag{position:absolute;top:.6rem;left:.6rem;background:var(--accent);color:#fff;font-size:.75rem;padding:.15rem .55rem;border-radius:4px}
+  .body{padding:.9rem 1rem 1.1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+  .body h3{font-size:.98rem}
+  .body small{color:var(--muted)}
+  .price{font-weight:800;font-size:1.1rem}
+  .price s{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:.4rem}
+  .add{margin-top:auto;border:0;background:var(--accent);color:#fff;border-radius:6px;padding:.65rem;font-weight:700}
+  .add:hover{filter:brightness(1.1)}
+  .empty{padding:3rem 5vw;color:var(--muted)}
+
+  /* Cart drawer */
+  .shade{position:fixed;inset:0;background:rgba(15,27,51,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+  .shade.open{opacity:1;pointer-events:auto}
+  aside{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);background:var(--card);z-index:40;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+  aside.open{transform:none}
+  @media (prefers-reduced-motion:reduce){aside,.shade{transition:none}}
+  .dh{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;border-bottom:1px solid var(--line)}
+  .dh button{background:none;border:0;font-size:1.6rem}
+  .items{flex:1;overflow:auto;padding:1rem 1.2rem}
+  .line{display:grid;grid-template-columns:48px 1fr auto;gap:.8rem;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--line)}
+  .line .em{font-size:2rem;text-align:center}
+  .qty{display:flex;align-items:center;gap:.4rem;margin-top:.25rem}
+  .qty button{width:26px;height:26px;border:1px solid var(--line);background:var(--bg);border-radius:4px}
+  .rm{background:none;border:0;color:#c0392b;font-size:.8rem}
+  .foot{border-top:1px solid var(--line);padding:1rem 1.2rem;display:grid;gap:.6rem;background:#f8f9fc}
+  .foot input,.foot textarea{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .foot textarea{resize:vertical;min-height:56px}
+  .row{display:flex;justify-content:space-between}
+  .total{font-weight:800;font-size:1.15rem}
+  .wa{border:0;background:var(--wa);color:#fff;border-radius:8px;padding:.85rem;font-weight:800;font-size:1rem}
+  .err{color:#c0392b;font-size:.85rem;min-height:1.1em}
+
+  footer{background:var(--ink);color:#c9d1e6;padding:2rem 5vw;font-size:.9rem}
+  .wa-float{position:fixed;left:1rem;bottom:1rem;background:var(--wa);color:#fff;border-radius:999px;padding:.7rem 1.1rem;font-weight:700;text-decoration:none;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+
+  /* ===== Admin (login + product manager) ===== */
+  .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(380px,92vw);background:var(--card);border-radius:12px;padding:1.4rem;z-index:70;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .modal[hidden],#adminView[hidden],.admin-bar[hidden]{display:none}
+  .modal h2{margin-bottom:.4rem}
+  .modal label{display:block;font-size:.85rem;font-weight:700;margin:.7rem 0 .2rem}
+  .modal input{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radius:6px}
+  .modal .row2{display:flex;gap:.6rem;margin-top:1rem}
+  .modal .row2 button{flex:1}
+  .b{border:0;border-radius:6px;padding:.6rem 1rem;font-weight:700;background:var(--accent);color:#fff}
+  .b.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .b.green{background:var(--wa)}
+  .b.red{background:#c0392b}
+  .b.sm{padding:.3rem .6rem;font-size:.85rem}
+  .errt{color:#c0392b;font-size:.85rem;min-height:1.1em;margin-top:.5rem}
+  .admin-link{color:#c9d1e6;font-size:.8rem;opacity:.7;margin-left:.6rem}
+  .admin-bar{position:fixed;right:1rem;bottom:1rem;z-index:25;display:flex;gap:.5rem;background:var(--ink);padding:.5rem;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  #adminView{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto}
+  .ad-head{background:var(--ink);color:#fff;padding:1rem 5vw;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+  .ad-head h1{font-size:1.2rem}
+  .ad-head .hb{margin-left:auto;display:flex;gap:.6rem;flex-wrap:wrap}
+  .ad-note{background:#fff8e1;border:1px solid #f0d98a;border-radius:8px;margin:1rem 5vw 0;padding:.8rem 1rem;font-size:.92rem}
+  .ad-wrap{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:1.2rem;padding:1.2rem 5vw 3rem;align-items:start}
+  @media (max-width:860px){.ad-wrap{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.1rem}
+  .panel h2{font-size:1.05rem;margin-bottom:.8rem}
+  .panel label{display:block;font-size:.85rem;font-weight:700;margin:.65rem 0 .2rem}
+  .panel input{width:100%;padding:.55rem .65rem;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .pv{margin-top:.5rem;width:110px;height:110px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden;background:#e4e9f5}
+  .pv img{width:100%;height:100%;object-fit:cover}
+  .acts{display:flex;gap:.6rem;margin-top:1rem}
+  .acts .b{flex:1}
+  .bar2{display:flex;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+  .bar2 input{flex:1;min-width:160px}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .th{width:44px;height:44px;border-radius:6px;background:#e4e9f5;display:flex;align-items:center;justify-content:center;font-size:1.4rem;overflow:hidden}
+  .th img{width:100%;height:100%;object-fit:cover}
+  td .b{margin-right:.3rem}
+  .toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:90}
+  .toast.on{opacity:1}
+
+  /* ===== Product detail, zoom and photo scroll ===== */
+  .card{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .card .add{cursor:pointer}
+  .card .pic img{-webkit-user-drag:none}
+  .hintline{padding:0 5vw .4rem;color:var(--muted);font-size:.85rem}
+  .dmodal{position:fixed;z-index:80;top:50%;left:50%;transform:translate(-50%,-50%);width:min(980px,94vw);max-height:92vh;overflow:auto;background:var(--card);border-radius:14px;display:grid;grid-template-columns:1.1fr 1fr;box-shadow:0 14px 50px rgba(0,0,0,.4)}
+  .dmodal[hidden]{display:none}
+  @media (max-width:760px){.dmodal{grid-template-columns:1fr;top:0;left:0;transform:none;width:100%;max-height:100%;height:100%;border-radius:0}}
+  .dclose{position:absolute;top:.6rem;right:.7rem;z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:rgba(15,27,51,.75);color:#fff;font-size:1.5rem;line-height:1}
+  .dgal{position:relative;background:#e4e9f5;align-self:start}
+  .dstrip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:1/1;width:100%}
+  .dstrip::-webkit-scrollbar{display:none}
+  .dstrip.locked{overflow:hidden}
+  .dslide{flex:0 0 100%;scroll-snap-align:start;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:9rem}
+  .dslide img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;transform-origin:50% 50%;transition:transform .2s ease,transform-origin .08s linear;-webkit-user-select:none;user-select:none}
+  .dslide.zoomed{touch-action:none}
+  .dslide.zoomed img{transform:scale(2.5);cursor:zoom-out}
+  .dnav{position:absolute;top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(15,27,51,.7);color:#fff;font-size:1.6rem;z-index:3}
+  .dnav.prev{left:.6rem}.dnav.next{right:.6rem}
+  .dnav[hidden]{display:none}
+  .dthumbs{display:flex;gap:.5rem;padding:.6rem;overflow-x:auto;background:var(--card);border-top:1px solid var(--line)}
+  .dthumbs button{flex:0 0 54px;height:54px;border-radius:6px;border:2px solid var(--line);background:#e4e9f5;padding:0;overflow:hidden;font-size:1.4rem}
+  .dthumbs button.on{border-color:var(--accent)}
+  .dthumbs img{width:100%;height:100%;object-fit:cover}
+  .dhint{font-size:.8rem;color:var(--muted);padding:.2rem .8rem .7rem;background:var(--card)}
+  .dinfo{padding:1.6rem 1.5rem;display:flex;flex-direction:column;gap:.7rem}
+  .dinfo h2{font-size:1.5rem;line-height:1.2;padding-right:2rem}
+  .dtag{align-self:flex-start;background:var(--accent);color:#fff;font-size:.75rem;padding:.15rem .6rem;border-radius:4px}
+  .dtag:empty{display:none}
+  .dinfo .price{font-size:1.4rem}
+  .dinfo p{color:#2b3957}
+  .dinfo .add{padding:.9rem;font-size:1.05rem}
+  .panel textarea{width:100%;padding:.55rem .65rem;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;resize:vertical}
+  .extras{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem}
+  .ex{position:relative;width:56px;height:56px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+  .ex img{width:100%;height:100%;object-fit:cover}
+  .ex button{position:absolute;top:0;right:0;width:20px;height:20px;border:0;background:rgba(192,57,43,.9);color:#fff;font-size:.9rem;line-height:1}
+</style>
+</head>
+<body>
+
+<div class="top">Cash on delivery &nbsp;|&nbsp; Order confirmed on WhatsApp &nbsp;|&nbsp; No account needed</div>
+
+<header>
+  <div class="logo">Charge<b>+</b></div>
+  <input class="search" id="q" type="search" placeholder="Search chargers, cases, cables..." aria-label="Search products">
+  <button class="cart-btn" id="openCart">Cart<span id="count">0</span></button>
+</header>
+
+<section class="hero" id="hero">
+  <div class="slides" id="slides" aria-hidden="true"></div>
+  <div class="hero-text">
+    <h1>Phone accessories, delivered to your door.</h1>
+    <p>Pick what you need, add it to your cart, and send your order to us on WhatsApp. No sign-up, no payment online.</p>
+  </div>
+  <div class="dots" id="dots"></div>
+</section>
+
+<div class="cats" id="cats"></div>
+<p class="hintline">Tip: tap a product to see details. Press and hold a product to zoom in and scroll its photos.</p>
+<main class="grid" id="grid"></main>
+
+<footer>
+  <p>Charge+ &middot; Questions? Message us on WhatsApp.</p>
+  <p style="margin-top:.4rem">&copy; 2026 Charge+. All rights reserved. <a href="#admin" class="admin-link" id="adminLink">Admin</a></p>
+</footer>
+
+<a class="wa-float" id="waFloat" target="_blank" rel="noopener">Chat on WhatsApp</a>
+
+<div class="shade" id="shade"></div>
+<aside id="drawer" aria-label="Your cart" aria-hidden="true">
+  <div class="dh"><strong>Your cart</strong><button id="closeCart" aria-label="Close cart">&times;</button></div>
+  <div class="items" id="items"></div>
+  <div class="foot" id="foot">
+    <div class="row"><span>Subtotal</span><span id="sub">Rs. 0</span></div>
+    <div class="row"><span>Delivery</span><span id="ship">Rs. 0</span></div>
+    <div class="row total"><span>Total</span><span id="tot">Rs. 0</span></div>
+    <input id="name" placeholder="Full name" autocomplete="name">
+    <input id="phone" placeholder="Phone number" inputmode="tel" autocomplete="tel">
+    <input id="city" placeholder="City" autocomplete="address-level2">
+    <textarea id="addr" placeholder="Full delivery address"></textarea>
+    <div class="err" id="err"></div>
+    <button class="wa" id="send">Send order on WhatsApp</button>
+  </div>
+</aside>
+
+
+
+<!-- Product detail -->
+<div class="shade" id="dShade" style="z-index:75"></div>
+<div class="dmodal" id="detail" role="dialog" aria-modal="true" aria-label="Product details" hidden>
+  <button class="dclose" id="dClose" aria-label="Close">&times;</button>
+  <div class="dgal">
+    <div class="dstrip" id="dStrip"></div>
+    <button class="dnav prev" id="dPrev" aria-label="Previous photo">&lsaquo;</button>
+    <button class="dnav next" id="dNext" aria-label="Next photo">&rsaquo;</button>
+    <div class="dthumbs" id="dThumbs"></div>
+    <div class="dhint" id="dHint"></div>
+  </div>
+  <div class="dinfo">
+    <span class="dtag" id="dTag"></span>
+    <h2 id="dName"></h2>
+    <div class="price" id="dPrice"></div>
+    <p id="dDesc"></p>
+    <small id="dCat" style="color:var(--muted)"></small>
+    <button class="add" id="dAdd">Add to cart</button>
+  </div>
+</div>
+
+<!-- Admin login -->
+<div class="shade" id="loginShade" style="z-index:65"></div>
+<div class="modal" id="login" role="dialog" aria-modal="true" aria-label="Admin login" hidden>
+  <h2>Admin login</h2>
+  <p style="color:var(--muted);font-size:.9rem">Sign in to manage your products.</p>
+  <label for="l-user">Username</label>
+  <input id="l-user" autocomplete="username" autocapitalize="off">
+  <label for="l-pass">Password</label>
+  <input id="l-pass" type="password" autocomplete="current-password">
+  <div class="errt" id="l-err"></div>
+  <div class="row2"><button class="b" id="l-go">Log in</button><button class="b alt" id="l-cancel">Cancel</button></div>
+</div>
+
+<!-- Admin bar shown while logged in -->
+<div class="admin-bar" id="adminBar" hidden>
+  <button class="b sm" id="bar-open">Admin panel</button>
+  <button class="b alt sm" id="bar-out">Log out</button>
+</div>
+
+<!-- Admin product manager -->
+<div id="adminView" hidden>
+  <div class="ad-head">
+    <h1>Charge+ Admin</h1>
+    <span id="a-status" style="font-size:.85rem;color:#c9d1e6"></span>
+    <div class="hb">
+      <button class="b alt sm" id="a-view">View store</button>
+      <button class="b alt sm" id="a-import">Import products.js</button>
+      <button class="b green sm" id="a-export">Download products.js</button>
+      <button class="b red sm" id="a-logout">Log out</button>
+      <input type="file" id="a-file" accept=".js,.json" hidden>
+    </div>
+  </div>
+  <div class="ad-note"><strong>Publishing:</strong> changes show in your store on this browser straight away. To make them live for customers, click <strong>Download products.js</strong> and upload it to your website in place of the old <code>products.js</code>.</div>
+  <div class="ad-wrap">
+    <section class="panel">
+      <h2 id="a-title">Add a product</h2>
+      <label for="a-name">Product name</label><input id="a-name" placeholder="e.g. 33W Fast Charger">
+      <div class="two">
+        <div><label for="a-cat">Category</label><input id="a-cat" list="a-cats" placeholder="Chargers"><datalist id="a-cats"></datalist></div>
+        <div><label for="a-tag">Label (optional)</label><input id="a-tag" placeholder="Sale, New..."></div>
+      </div>
+      <div class="two">
+        <div><label for="a-price">Price (Rs.)</label><input id="a-price" type="number" min="0" inputmode="numeric"></div>
+        <div><label for="a-old">Old price (optional)</label><input id="a-old" type="number" min="0" inputmode="numeric"></div>
+      </div>
+      <label for="a-note">Short description</label><input id="a-note" placeholder="e.g. USB-C, 1m braided cable">
+      <label for="a-img">Product photo</label><input id="a-img" type="file" accept="image/*">
+      <label for="a-url" style="font-weight:400">or paste an image link / file path</label>
+      <input id="a-url" placeholder="https://... or images/charger.jpg">
+      <label for="a-more">More photos (choose several)</label>
+      <input id="a-more" type="file" accept="image/*" multiple>
+      <div class="extras" id="a-extras"></div>
+      <label for="a-more-urls" style="font-weight:400">or paste more image links, one per line</label>
+      <textarea id="a-more-urls" rows="2"></textarea>
+      <label for="a-desc">Full description (shown when a customer opens the product)</label>
+      <textarea id="a-desc" rows="3"></textarea>
+      <label for="a-emoji">Emoji (shown if there is no photo)</label>
+      <input id="a-emoji" maxlength="4" placeholder="🔌" style="max-width:100px">
+      <div class="pv" id="a-pv">📦</div>
+      <div class="errt" id="a-err"></div>
+      <div class="acts"><button class="b" id="a-save">Save product</button><button class="b alt" id="a-clear">Clear form</button></div>
+    </section>
+    <section class="panel">
+      <h2>Your products (<span id="a-total">0</span>)</h2>
+      <div class="bar2">
+        <input id="a-find" type="search" placeholder="Search products..." aria-label="Search products">
+        <button class="b alt sm" id="a-reset">Discard draft</button>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th></th></tr></thead>
+        <tbody id="a-rows"></tbody>
+      </table></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="a-toast" role="status"></div>
+
+<script src="products.js"></script>
+<script>
+/* ====== EDIT THIS SECTION ====== */
+const WHATSAPP = "923246565475";      // your number: country code + number, no + or spaces
+const STORE    = "Charge+";
+const FREE_SHIPPING_OVER = 3000;      // free delivery above this amount (Rs.)
+const SHIPPING_FEE = 200;             // delivery fee below that amount (Rs.)
+
+// img: your own photo, e.g. "images/charger.jpg" or a full https link. Leave "" to show the emoji.
+// Prices are sample prices. Change them to match your own stock.
+const DEFAULT_PRODUCTS = [
+  {id:1, name:"20W Fast Charger", cat:"Chargers", price:1299, old:1799, emoji:"🔌", img:"", tag:"Best seller", note:"USB-C PD, fits all phones"},
+  {id:2, name:"65W GaN Charger", cat:"Chargers", price:3499, old:0, emoji:"⚡", img:"", tag:"", note:"Charges phone and laptop"},
+  {id:3, name:"Dual Port Car Charger", cat:"Chargers", price:899, old:1199, emoji:"🚘", img:"", tag:"", note:"Fast charge in the car, 2 USB ports"},
+  {id:4, name:"Wireless Charging Pad", cat:"Chargers", price:1999, old:2499, emoji:"📶", img:"", tag:"New", note:"15W, works with most phones"},
+  {id:5, name:"USB-C to Lightning Cable", cat:"Cables", price:799, old:999, emoji:"🧵", img:"", tag:"", note:"1m braided, fast charge"},
+  {id:6, name:"USB-C to USB-C Cable", cat:"Cables", price:699, old:0, emoji:"🔗", img:"", tag:"", note:"1.5m, 60W"},
+  {id:7, name:"Micro USB Cable", cat:"Cables", price:349, old:499, emoji:"🪢", img:"", tag:"", note:"1m, for older Android phones"},
+  {id:8, name:"3-in-1 Charging Cable", cat:"Cables", price:599, old:0, emoji:"🔀", img:"", tag:"", note:"Lightning, USB-C and Micro USB"},
+  {id:9, name:"OTG Adapter Type-C", cat:"Cables", price:299, old:0, emoji:"🔁", img:"", tag:"", note:"Connect flash drives to your phone"},
+  {id:10, name:"Wireless Earbuds", cat:"Audio", price:2999, old:3999, emoji:"🎧", img:"", tag:"Sale", note:"Bluetooth 5.3, 24h battery"},
+  {id:11, name:"Wired Earphones", cat:"Audio", price:499, old:0, emoji:"🎵", img:"", tag:"", note:"With mic, 3.5mm jack"},
+  {id:12, name:"Bluetooth Headphones", cat:"Audio", price:3799, old:4599, emoji:"🎙️", img:"", tag:"", note:"Over-ear, foldable, 30h battery"},
+  {id:13, name:"Mini Bluetooth Speaker", cat:"Audio", price:2199, old:0, emoji:"🔊", img:"", tag:"", note:"Portable, waterproof, deep bass"},
+  {id:14, name:"Neckband Earphones", cat:"Audio", price:1599, old:1999, emoji:"📿", img:"", tag:"", note:"Magnetic, 20h playtime"},
+  {id:15, name:"Smart Watch", cat:"Wearables", price:4499, old:5499, emoji:"⌚", img:"", tag:"New", note:"Calls, heart rate, 7-day battery"},
+  {id:16, name:"Fitness Band", cat:"Wearables", price:2499, old:0, emoji:"💪", img:"", tag:"", note:"Steps, sleep and heart rate tracking"},
+  {id:17, name:"Silicone Phone Case", cat:"Cases", price:899, old:0, emoji:"📱", img:"", tag:"", note:"Choose model in the note"},
+  {id:18, name:"Clear Shockproof Case", cat:"Cases", price:799, old:999, emoji:"🫧", img:"", tag:"", note:"Reinforced corners, stays clear"},
+  {id:19, name:"Tempered Glass Protector", cat:"Cases", price:399, old:599, emoji:"🛡️", img:"", tag:"", note:"9H hardness, easy install"},
+  {id:20, name:"Camera Lens Protector", cat:"Cases", price:299, old:0, emoji:"🔍", img:"", tag:"", note:"Scratch-proof camera cover"},
+  {id:21, name:"10000mAh Power Bank", cat:"Power", price:3299, old:3999, emoji:"🔋", img:"", tag:"", note:"Dual output, LED display"},
+  {id:22, name:"20000mAh Power Bank", cat:"Power", price:4999, old:5799, emoji:"🔋", img:"", tag:"Best seller", note:"Fast charge, 3 outputs"},
+  {id:23, name:"Car Phone Holder", cat:"Mounts", price:999, old:0, emoji:"🚗", img:"", tag:"", note:"360° rotation, vent clip"},
+  {id:24, name:"Ring Light Tripod", cat:"Mounts", price:2499, old:0, emoji:"📸", img:"", tag:"", note:"Adjustable stand, 3 light modes"},
+  {id:25, name:"Phone Stand for Desk", cat:"Mounts", price:699, old:0, emoji:"🪑", img:"", tag:"", note:"Foldable, adjustable angle"},
+  {id:26, name:"Selfie Stick Bluetooth", cat:"Mounts", price:1199, old:1499, emoji:"🤳", img:"", tag:"", note:"Extendable with remote button"},
+  {id:27, name:"Memory Card 64GB", cat:"Storage", price:1299, old:0, emoji:"💾", img:"", tag:"", note:"Class 10, fast read speed"},
+  {id:28, name:"USB Flash Drive 32GB", cat:"Storage", price:899, old:0, emoji:"🔌", img:"", tag:"", note:"Compact, plug and play"}
+];
+
+// Top banner slides. img: your own banner photo (e.g. "images/banner1.jpg"). Leave "" to use the colour + emoji.
+// The heading text on the banner stays fixed; only the background changes.
+const SLIDES = [
+  {img:"", bg:"linear-gradient(120deg,#2f5bff,#6a8dff)", emoji:"🎧"},
+  {img:"", bg:"linear-gradient(120deg,#0f8a5f,#35c58b)", emoji:"🔋"},
+  {img:"", bg:"linear-gradient(120deg,#8a2fff,#c27bff)", emoji:"⌚"},
+  {img:"", bg:"linear-gradient(120deg,#ff6a2f,#ffa56b)", emoji:"📱"}
+];
+/* ====== END EDIT SECTION ====== */
+
+// Products added through admin.html (products.js) replace the built-in list above.
+const PUBLISHED = (window.STORE_PRODUCTS && window.STORE_PRODUCTS.length) ? window.STORE_PRODUCTS : DEFAULT_PRODUCTS;
+let PRODUCTS = PUBLISHED;
+
+const $ = id => document.getElementById(id);
+const money = n => "Rs. " + n.toLocaleString("en-PK");
+let cart = [];
+let cat = "All";
+let term = "";
+
+try { cart = JSON.parse(localStorage.getItem("cart") || "[]"); } catch(e) { cart = []; }
+const save = () => { try { localStorage.setItem("cart", JSON.stringify(cart)); } catch(e) {} };
+
+$("waFloat").href = "https://wa.me/" + WHATSAPP;
+
+function renderCats(){
+  const cats = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
+  $("cats").innerHTML = cats.map(c => `<button class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join("");
+}
+$("cats").onclick = e => { if(e.target.dataset.c){ cat = e.target.dataset.c; renderCats(); renderGrid(); } };
+$("q").oninput = e => { term = e.target.value.toLowerCase(); renderGrid(); };
+
+function renderGrid(){
+  const list = PRODUCTS.filter(p => (cat==="All" || p.cat===cat) && (p.name+" "+p.note).toLowerCase().includes(term));
+  if(!list.length){ $("grid").innerHTML = '<p class="empty">No products found. Try another search.</p>'; return; }
+  $("grid").innerHTML = list.map(p => `
+    <article class="card" data-pid="${p.id}">
+      <div class="pic">${p.img ? `<img src="${p.img}" alt="${p.name}" draggable="false" loading="lazy" onerror="this.replaceWith(document.createTextNode('${p.emoji}'))">` : p.emoji}${p.tag ? `<span class="tag">${p.tag}</span>` : ""}</div>
+      <div class="body">
+        <h3>${p.name}</h3>
+        <small>${p.note}</small>
+        <div class="price">${money(p.price)}${p.old ? `<s>${money(p.old)}</s>` : ""}</div>
+        <button class="add" data-id="${p.id}">Add to cart</button>
+      </div>
+    </article>`).join("");
+}
+
+
+function addItem(id){
+  const l = cart.find(i => i.id===id);
+  l ? l.qty++ : cart.push({id, qty:1});
+  save(); renderCart(); openDrawer();
+}
+
+function totals(){
+  const sub = cart.reduce((s,i) => s + PRODUCTS.find(p=>p.id===i.id).price * i.qty, 0);
+  const ship = sub===0 ? 0 : (sub >= FREE_SHIPPING_OVER ? 0 : SHIPPING_FEE);
+  return {sub, ship, tot: sub+ship};
+}
+
+function renderCart(){
+  const n = cart.reduce((s,i)=>s+i.qty,0);
+  $("count").textContent = n;
+  if(!cart.length){
+    $("items").innerHTML = '<p class="empty" style="padding:2rem 0">Your cart is empty. Add something you like.</p>';
+    $("foot").style.display = "none"; return;
+  }
+  $("foot").style.display = "grid";
+  $("items").innerHTML = cart.map(i => {
+    const p = PRODUCTS.find(x=>x.id===i.id);
+    return `<div class="line">
+      <div class="em">${p.emoji}</div>
+      <div><div>${p.name}</div>
+        <div class="qty"><button data-a="dec" data-id="${p.id}" aria-label="Decrease">-</button><span>${i.qty}</span><button data-a="inc" data-id="${p.id}" aria-label="Increase">+</button>
+        <button class="rm" data-a="rm" data-id="${p.id}">Remove</button></div></div>
+      <strong>${money(p.price*i.qty)}</strong></div>`;
+  }).join("");
+  const t = totals();
+  $("sub").textContent = money(t.sub);
+  $("ship").textContent = t.ship ? money(t.ship) : "Free";
+  $("tot").textContent = money(t.tot);
+}
+$("items").onclick = e => {
+  const a = e.target.dataset.a, id = +e.target.dataset.id;
+  if(!a) return;
+  const l = cart.find(i=>i.id===id);
+  if(a==="inc") l.qty++;
+  if(a==="dec") l.qty--;
+  if(a==="rm" || l.qty<=0) cart = cart.filter(i=>i.id!==id);
+  save(); renderCart();
+};
+
+function openDrawer(){ $("drawer").classList.add("open"); $("shade").classList.add("open"); $("drawer").setAttribute("aria-hidden","false"); }
+function closeDrawer(){ $("drawer").classList.remove("open"); $("shade").classList.remove("open"); $("drawer").setAttribute("aria-hidden","true"); }
+$("openCart").onclick = openDrawer;
+$("closeCart").onclick = closeDrawer;
+$("shade").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if(e.key==="Escape") closeDrawer(); });
+
+$("send").onclick = () => {
+  const name = $("name").value.trim(), phone = $("phone").value.trim(),
+        city = $("city").value.trim(), addr = $("addr").value.trim();
+  if(!name || !phone || !city || !addr){ $("err").textContent = "Please fill in your name, phone, city and address."; return; }
+  if(phone.replace(/\D/g,"").length < 10){ $("err").textContent = "Please enter a valid phone number."; return; }
+  $("err").textContent = "";
+
+  const t = totals();
+  const lines = cart.map(i => {
+    const p = PRODUCTS.find(x=>x.id===i.id);
+    return `- ${p.name} x${i.qty} = ${money(p.price*i.qty)}`;
+  }).join("\n");
+
+  const msg =
+`*New order - ${STORE}*
+
+${lines}
+
+Subtotal: ${money(t.sub)}
+Delivery: ${t.ship ? money(t.ship) : "Free"}
+*Total: ${money(t.tot)}* (Cash on delivery)
+
+*Customer details*
+Name: ${name}
+Phone: ${phone}
+City: ${city}
+Address: ${addr}`;
+
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg), "_blank");
+  cart = []; save(); renderCart(); closeDrawer();
+};
+
+cart = cart.filter(i => PRODUCTS.some(p => p.id === i.id));
+renderCats(); renderGrid(); renderCart();
+let cur = 0, timer;
+function showSlide(n){
+  cur = (n + SLIDES.length) % SLIDES.length;
+  document.querySelectorAll(".slide").forEach((el,i)=>el.classList.toggle("on", i===cur));
+  document.querySelectorAll("#dots button").forEach((el,i)=>el.classList.toggle("on", i===cur));
+}
+function startSlides(){ clearInterval(timer); timer = setInterval(()=>showSlide(cur+1), 4500); }
+$("slides").innerHTML = SLIDES.map((sl,i)=>`<div class="slide${i===0?' on':''}" style="background-image:${sl.img?`url('${sl.img}'),`:''}${sl.bg}">${sl.img?'':sl.emoji}</div>`).join("");
+$("dots").innerHTML = SLIDES.map((_,i)=>`<button class="${i===0?'on':''}" data-i="${i}" aria-label="Show banner ${i+1}"></button>`).join("");
+$("dots").onclick = e => { if(e.target.dataset.i !== undefined){ showSlide(+e.target.dataset.i); startSlides(); } };
+$("hero").onmouseenter = () => clearInterval(timer);
+$("hero").onmouseleave = startSlides;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches) startSlides();
+
+
+
+/* ===== Product detail: tap to open, press and hold, zoom, scroll photos ===== */
+(function(){
+  const strip = $("dStrip");
+  const HINT = "Tap a photo to zoom. Swipe or use the arrows for more photos.";
+  let detailId = null, openedAt = 0, lpTimer = null, lpX = 0, lpY = 0, suppress = false;
+
+  function unzoom(){ strip.classList.remove("locked"); strip.querySelectorAll(".dslide.zoomed").forEach(s => s.classList.remove("zoomed")); $("dHint").textContent = HINT; }
+  function setOrigin(slide, e){
+    const im = slide.querySelector("img"); if(!im) return;
+    const r = slide.getBoundingClientRect();
+    im.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + "% " + ((e.clientY - r.top) / r.height * 100) + "%";
+  }
+  function goTo(i){ strip.scrollTo({left: i * strip.clientWidth, behavior: "smooth"}); }
+  function current(){ return Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth)); }
+
+  function openDetail(id){
+    const p = PRODUCTS.find(x => x.id === id); if(!p) return;
+    detailId = id;
+    const photos = [p.img, ...(p.imgs || [])].filter(Boolean);
+    strip.innerHTML = ""; $("dThumbs").innerHTML = ""; strip.classList.remove("locked");
+    const emoji = p.emoji || "📦";
+    (photos.length ? photos : [null]).forEach((src, i) => {
+      const d = document.createElement("div"); d.className = "dslide";
+      const noPhoto = () => { d.textContent = emoji; d.classList.add("noimg"); };
+      if(src){ const im = new Image(); im.alt = p.name + " photo " + (i+1); im.draggable = false; im.onerror = noPhoto; im.src = src; d.appendChild(im); }
+      else noPhoto();
+      strip.appendChild(d);
+      if(photos.length > 1){
+        const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Show photo " + (i+1));
+        if(src){ const t = new Image(); t.alt = ""; t.src = src; t.onerror = () => { t.remove(); b.textContent = emoji; }; b.appendChild(t); } else b.textContent = emoji;
+        b.onclick = () => goTo(i); $("dThumbs").appendChild(b);
+      }
+    });
+    const many = photos.length > 1;
+    $("dPrev").hidden = !many; $("dNext").hidden = !many; $("dThumbs").hidden = !many;
+    if(many) $("dThumbs").children[0].classList.add("on");
+    $("dName").textContent = p.name;
+    $("dPrice").textContent = money(p.price) + (p.old ? "  (was " + money(p.old) + ")" : "");
+    $("dDesc").textContent = p.desc || p.note || "";
+    $("dCat").textContent = "Category: " + p.cat;
+    $("dTag").textContent = p.tag || "";
+    $("dHint").textContent = photos.length ? HINT : "";
+    strip.scrollLeft = 0;
+    $("detail").hidden = false; $("dShade").classList.add("open");
+    document.body.style.overflow = "hidden"; openedAt = Date.now();
+    $("dClose").focus();
+  }
+  function closeDetail(){
+    if($("detail").hidden) return;
+    $("detail").hidden = true; $("dShade").classList.remove("open");
+    document.body.style.overflow = ""; detailId = null;
+  }
+
+  // zoom: tap a photo, then move to look around
+  strip.addEventListener("click", e => {
+    const s = e.target.closest(".dslide"); if(!s || s.classList.contains("noimg")) return;
+    const turnOn = !s.classList.contains("zoomed");
+    unzoom();
+    if(turnOn){ s.classList.add("zoomed"); strip.classList.add("locked"); setOrigin(s, e); $("dHint").textContent = "Move your finger or mouse to look around. Tap again to zoom out."; }
+  });
+  strip.addEventListener("pointermove", e => { const s = strip.querySelector(".dslide.zoomed"); if(s) setOrigin(s, e); });
+  strip.addEventListener("scroll", () => {
+    const i = current();
+    [...$("dThumbs").children].forEach((b, k) => b.classList.toggle("on", k === i));
+  });
+  $("dPrev").onclick = () => goTo(Math.max(0, current() - 1));
+  $("dNext").onclick = () => goTo(current() + 1);
+  $("dClose").onclick = closeDetail;
+  $("dShade").addEventListener("click", () => { if(Date.now() - openedAt > 500) closeDetail(); });
+  $("dAdd").onclick = () => { const id = detailId; closeDetail(); addItem(id); };
+  document.addEventListener("keydown", e => {
+    if($("detail").hidden) return;
+    if(e.key === "Escape") closeDetail();
+    if(e.key === "ArrowRight") $("dNext").click();
+    if(e.key === "ArrowLeft") $("dPrev").click();
+  });
+
+  // grid: add to cart, tap to open, press and hold to open
+  const grid = $("grid");
+  grid.addEventListener("click", e => {
+    const btn = e.target.closest(".add");
+    if(btn){ addItem(+btn.dataset.id); return; }
+    if(suppress){ suppress = false; return; }
+    const card = e.target.closest(".card"); if(card) openDetail(+card.dataset.pid);
+  });
+  grid.addEventListener("pointerdown", e => {
+    if(e.target.closest(".add")) return;
+    const card = e.target.closest(".card"); if(!card) return;
+    lpX = e.clientX; lpY = e.clientY; clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => { suppress = true; setTimeout(() => { suppress = false; }, 800); openDetail(+card.dataset.pid); }, 450);
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(ev => grid.addEventListener(ev, () => clearTimeout(lpTimer)));
+  grid.addEventListener("pointermove", e => { if(Math.abs(e.clientX - lpX) > 10 || Math.abs(e.clientY - lpY) > 10) clearTimeout(lpTimer); });
+  grid.addEventListener("contextmenu", e => { if(e.target.closest(".card")) e.preventDefault(); });
+})();
+
+/* ===== Admin: login + product manager (runs inside this page) ===== */
+(function(){
+  const A = id => document.getElementById(id);
+  const HASH = "f9eb396295f365d67c7a4e4afd961a91396e8b7e2f2b5d535124d2ba1d67745c";            // SHA-256 of "username:password"
+  const DRAFT_KEY = "admin-draft-v1";
+  let work = [], editId = null, imgData = "", extras = [], fails = 0, lockUntil = 0;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const copy = o => JSON.parse(JSON.stringify(o));
+  const toast = m => { const t = A("a-toast"); t.textContent = m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"), 2300); };
+
+  async function sha(t){
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+  }
+
+  /* --- login --- */
+  function openLogin(){ A("login").hidden = false; A("loginShade").classList.add("open"); A("l-err").textContent = ""; A("l-user").focus(); }
+  function closeLogin(){ A("login").hidden = true; A("loginShade").classList.remove("open"); }
+  async function tryLogin(){
+    if(Date.now() < lockUntil){ A("l-err").textContent = "Too many attempts. Please wait a few seconds."; return; }
+    if(!(window.crypto && crypto.subtle)){ A("l-err").textContent = "Login needs https or a local file. Open the store over https."; return; }
+    const h = await sha(A("l-user").value.trim() + ":" + A("l-pass").value);
+    if(h === HASH){ fails = 0; A("l-pass").value = ""; closeLogin(); enterAdmin(); }
+    else { fails++; A("l-err").textContent = "Wrong username or password."; if(fails >= 3){ lockUntil = Date.now() + 10000; fails = 0; } }
+  }
+  A("adminLink").onclick = e => { e.preventDefault(); openLogin(); };
+  A("l-go").onclick = tryLogin;
+  A("l-cancel").onclick = closeLogin;
+  A("loginShade").addEventListener("click", closeLogin);
+  A("l-pass").addEventListener("keydown", e => { if(e.key === "Enter") tryLogin(); });
+  A("l-user").addEventListener("keydown", e => { if(e.key === "Enter") A("l-pass").focus(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !A("login").hidden) closeLogin(); });
+  if(location.hash === "#admin") openLogin();
+
+  /* --- session --- */
+  function refreshStore(){
+    PRODUCTS = work;
+    cart = cart.filter(i => PRODUCTS.some(p => p.id === i.id));
+    save();
+    if(cat !== "All" && !PRODUCTS.some(p => p.cat === cat)) cat = "All";
+    renderCats(); renderGrid(); renderCart();
+  }
+  function enterAdmin(){
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch(e){}
+    work = Array.isArray(d) ? d : copy(PUBLISHED);
+    A("a-status").textContent = Array.isArray(d) ? "Draft loaded from this browser" : "Loaded published products";
+    refreshStore(); renderList(); clearForm();
+    A("adminView").hidden = false; A("adminBar").hidden = true;
+  }
+  function logout(){
+    A("adminView").hidden = true; A("adminBar").hidden = true;
+    PRODUCTS = PUBLISHED;
+    cart = cart.filter(i => PRODUCTS.some(p => p.id === i.id)); save();
+    if(cat !== "All" && !PRODUCTS.some(p => p.cat === cat)) cat = "All";
+    renderCats(); renderGrid(); renderCart();
+  }
+  A("a-view").onclick = () => { A("adminView").hidden = true; A("adminBar").hidden = false; };
+  A("bar-open").onclick = () => { A("adminView").hidden = false; A("adminBar").hidden = true; };
+  A("bar-out").onclick = logout;
+  A("a-logout").onclick = logout;
+
+  /* --- product list --- */
+  function persistDraft(){
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(work)); A("a-status").textContent = "Draft saved. Download products.js to publish."; }
+    catch(e){ A("a-status").textContent = "Draft too big to save here. Download products.js now."; }
+  }
+  function renderList(){
+    const q = A("a-find").value.toLowerCase();
+    const list = work.filter(p => (p.name + " " + p.cat).toLowerCase().includes(q));
+    A("a-total").textContent = work.length;
+    A("a-rows").innerHTML = list.map(p => `<tr>
+      <td><div class="th">${p.img ? `<img src="${esc(p.img)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(p.emoji||"📦")}'))">` : esc(p.emoji||"📦")}</div></td>
+      <td>${esc(p.name)}${p.tag ? ` <small style="color:var(--accent)">[${esc(p.tag)}]</small>` : ""}</td>
+      <td>${esc(p.cat)}</td>
+      <td>${money(p.price)}${p.old ? `<br><small style="color:var(--muted)"><s>${money(p.old)}</s></small>` : ""}</td>
+      <td><button class="b sm" data-a="edit" data-id="${p.id}">Edit</button><button class="b red sm" data-a="del" data-id="${p.id}">Delete</button></td>
+    </tr>`).join("") || '<tr><td colspan="5" style="color:var(--muted)">No products yet.</td></tr>';
+    A("a-cats").innerHTML = [...new Set(work.map(p => p.cat))].map(c => `<option value="${esc(c)}">`).join("");
+  }
+  A("a-find").oninput = renderList;
+
+  function showPv(){
+    const src = imgData || A("a-url").value.trim();
+    A("a-pv").innerHTML = src ? `<img src="${esc(src)}" alt="Preview" onerror="this.replaceWith(document.createTextNode('?'))">` : (A("a-emoji").value || "📦");
+  }
+  function clearForm(){
+    editId = null; imgData = "";
+    ["a-name","a-cat","a-tag","a-price","a-old","a-note","a-url","a-emoji","a-more-urls","a-desc"].forEach(i => A(i).value = "");
+    extras = []; A("a-more").value = ""; renderExtras();
+    A("a-img").value = ""; A("a-err").textContent = ""; A("a-title").textContent = "Add a product"; A("a-save").textContent = "Save product";
+    showPv();
+  }
+  A("a-clear").onclick = clearForm;
+  A("a-url").oninput = () => { imgData = ""; showPv(); };
+  A("a-emoji").oninput = showPv;
+
+  // shrink uploaded photos so products.js stays small
+  A("a-img").onchange = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 800 / Math.max(im.width, im.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        imgData = c.toDataURL("image/jpeg", 0.8); A("a-url").value = ""; showPv();
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  };
+
+  A("a-save").onclick = () => {
+    const name = A("a-name").value.trim(), c = A("a-cat").value.trim(), price = Number(A("a-price").value);
+    if(!name || !c || !(price > 0)){ A("a-err").textContent = "Please enter a name, a category and a price above 0."; return; }
+    const item = {
+      id: editId ?? (work.reduce((m,p) => Math.max(m,p.id), 0) + 1),
+      name, cat: c, price,
+      old: Number(A("a-old").value) || 0,
+      emoji: A("a-emoji").value.trim() || "📦",
+      img: imgData || A("a-url").value.trim(),
+      tag: A("a-tag").value.trim(),
+      note: A("a-note").value.trim(),
+      desc: A("a-desc").value.trim(),
+      imgs: [...extras, ...A("a-more-urls").value.split("\n").map(x => x.trim()).filter(Boolean)]
+    };
+    if(editId !== null){ work = work.map(p => p.id === editId ? item : p); toast("Product updated"); }
+    else { work.unshift(item); toast("Product added"); }
+    persistDraft(); refreshStore(); renderList(); clearForm();
+  };
+
+  A("a-rows").onclick = e => {
+    const a = e.target.dataset.a, id = Number(e.target.dataset.id); if(!a) return;
+    const p = work.find(x => x.id === id);
+    if(a === "del"){
+      if(confirm('Delete "' + p.name + '"?')){ work = work.filter(x => x.id !== id); persistDraft(); refreshStore(); renderList(); toast("Product deleted"); }
+    } else {
+      editId = id; imgData = (p.img || "").startsWith("data:") ? p.img : "";
+      A("a-name").value = p.name; A("a-cat").value = p.cat; A("a-tag").value = p.tag || ""; A("a-price").value = p.price;
+      A("a-old").value = p.old || ""; A("a-note").value = p.note || ""; A("a-emoji").value = p.emoji || "";
+      A("a-url").value = imgData ? "" : (p.img || "");
+      extras = (p.imgs || []).filter(x => x.startsWith("data:"));
+      A("a-more-urls").value = (p.imgs || []).filter(x => !x.startsWith("data:")).join("\n");
+      A("a-desc").value = p.desc || ""; renderExtras();
+      A("a-title").textContent = "Edit product"; A("a-save").textContent = "Update product";
+      showPv(); A("adminView").scrollTo({top:0, behavior:"smooth"});
+    }
+  };
+
+  /* --- extra photos --- */
+  function renderExtras(){
+    A("a-extras").innerHTML = extras.map((src, i) => `<span class="ex"><img src="${esc(src)}" alt=""><button type="button" data-x="${i}" aria-label="Remove photo">&times;</button></span>`).join("");
+  }
+  A("a-extras").onclick = e => { const i = e.target.dataset.x; if(i !== undefined){ extras.splice(+i, 1); renderExtras(); } };
+  A("a-more").onchange = e => {
+    [...e.target.files].forEach(file => {
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const k = Math.min(1, 800 / Math.max(im.width, im.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          extras.push(c.toDataURL("image/jpeg", 0.8)); renderExtras();
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+    e.target.value = "";
+  };
+
+  /* --- publish / import / reset --- */
+  A("a-export").onclick = () => {
+    if(!work.length){ toast("Add at least one product first"); return; }
+    const text = "window.STORE_PRODUCTS = " + JSON.stringify(work, null, 1) + ";\n";
+    const url = URL.createObjectURL(new Blob([text], {type:"text/javascript"}));
+    const a = document.createElement("a"); a.href = url; a.download = "products.js"; a.click();
+    URL.revokeObjectURL(url);
+    toast("products.js downloaded. Upload it to your website.");
+  };
+  A("a-import").onclick = () => A("a-file").click();
+  A("a-file").onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(String(r.result).match(/\[[\s\S]*\]/)[0]);
+        if(!Array.isArray(data)) throw 0;
+        work = data; persistDraft(); refreshStore(); renderList(); toast("Imported " + data.length + " products");
+      } catch(err){ toast("That file could not be read"); }
+    };
+    r.readAsText(f); e.target.value = "";
+  };
+  A("a-reset").onclick = () => {
+    if(confirm("Discard your draft and go back to the published products?")){
+      try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
+      work = copy(PUBLISHED); refreshStore(); renderList(); clearForm(); toast("Draft discarded");
+    }
+  };
+})();
+</script>
+</body>
+</html>
